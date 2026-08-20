@@ -11,3 +11,7 @@ type RealNumber interface {
 type Number interface {
 	RealNumber | complex64 | complex128
 }
+
+type Addable interface {
+	Number | uintptr | string
+}

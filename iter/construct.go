@@ -44,8 +44,8 @@ func FromString(s string) iter.Seq2[int, rune] {
 }
 
 // FromMany returns a stream with all the given values.
-func FromMany[V any](vs ...V) Seq[V] {
-	return func(yield func(V) bool) {
+func FromMany[T any](vs ...T) Seq[T] {
+	return func(yield func(T) bool) {
 		for _, v := range vs {
 			if !yield(v) {
 				return
@@ -55,8 +55,8 @@ func FromMany[V any](vs ...V) Seq[V] {
 }
 
 // FromGenerator constructs an infinite stream of values using the production function.
-func FromGenerator[A any](x0 A, f func(A) A) Seq[A] {
-	return func(yield func(A) bool) {
+func FromGenerator[T any](x0 T, f func(T) T) Seq[T] {
+	return func(yield func(T) bool) {
 		for cur := x0; yield(cur); cur = f(cur) {
 		}
 	}
