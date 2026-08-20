@@ -85,6 +85,13 @@ func (o *Option[T]) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, &o.Value)
 }
 
+func (o Option[T]) Unwrap() T {
+	if !o.Valid {
+		panic("tried to Unwrap() Invalid value")
+	}
+	return o.Value
+}
+
 // Returns value and validity.
 func (o Option[T]) Unpack() (T, bool) {
 	return o.Value, o.Valid
@@ -110,17 +117,23 @@ func (o Option[T]) Ptr() *T {
 }
 
 // Returns new Option with transformed value.
-func OptMap[I, O any](o Option[I], f func(I) O) Option[O] {
+func (o Option[T]) Map[R any](f func(T) R) Option[R] {
 	if !o.Valid {
-		return Invalid[O]()
+		return Invalid[R]()
 	}
 	return Valid(f(o.Value))
 }
 
 // Returns new Option with transformed optional value.
-func OptFlatMap[I, O any](o Option[I], f func(I) Option[O]) Option[O] {
+func (o Option[T]) FlatMap[R any](f func(T) Option[R]) Option[R] {
 	if !o.Valid {
-		return Invalid[O]()
+		return Invalid[R]()
 	}
 	return f(o.Value)
+}
+
+func (o Option[T]) All(yield func(T) bool) {
+	if o.Valid {
+		yield(o.Value)
+	}
 }
