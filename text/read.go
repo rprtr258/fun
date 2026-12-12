@@ -20,10 +20,8 @@ func ReadByteChunks(r io.Reader, chunkSize int) iter.Seq[fun.Result[[]byte]] {
 			if !yield(fun.Result[[]byte]{append([]byte(nil), b[:n]...), err}) {
 				return
 			}
-			if err != nil {
-				if err == io.EOF {
-					return
-				}
+			if err == io.EOF {
+				return
 			}
 		}
 	}
