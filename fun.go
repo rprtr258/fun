@@ -57,11 +57,6 @@ func Cond[R any](defaultValue R, cases ...func() (R, bool)) R {
 	return defaultValue
 }
 
-// Returns pointer to value.
-func Ptr[T any](t T) *T {
-	return &t
-}
-
 // Returns value from pointer. If pointer is nil returns zero value.
 func Deref[T any](ptr *T) T {
 	if ptr == nil {

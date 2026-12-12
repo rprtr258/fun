@@ -192,11 +192,6 @@ func ExampleCond() {
 	// 2
 }
 
-func ExamplePtr() {
-	fmt.Println(*fun.Ptr(1))
-	// Output: 1
-}
-
 func ExampleDeref() {
 	fmt.Println(fun.Deref[int](nil))
 	fmt.Println(fun.Deref(new(int)))
