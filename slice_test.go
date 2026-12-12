@@ -12,9 +12,9 @@ import (
 )
 
 func ExampleMap() {
-	fmt.Println(fun.Map[string, int64](func(x int64, _ int) string {
+	fmt.Println(fun.Slice[int64]{0, 1, 2}.Map[string](func(x int64, _ int) string {
 		return strconv.FormatInt(x, 10)
-	}, 0, 1, 2))
+	}))
 	// Output: [0 1 2]
 }
 
@@ -22,7 +22,7 @@ func TestMap_noIndex(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range map[string]struct {
-		slice    []int
+		slice    fun.Slice[int]
 		f        func(int) int
 		expected []int
 	}{
@@ -51,7 +51,7 @@ func TestMap_noIndex(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			assert.Equal(t, test.expected, fun.Map[int](test.f, test.slice...))
+			assert.Equal(t, test.expected, test.slice.Map[int](test.f))
 		})
 	}
 }

@@ -8,10 +8,12 @@ import (
 	"github.com/rprtr258/fun/exp/zun"
 )
 
+type Slice[T any] []T
+
 // Map applies function to all elements and returns slice with results.
-func Map[R, T any, F interface {
+func (slice Slice[T]) Map[R any, F interface {
 	func(T) R | func(T, int) R
-}](f F, slice ...T) []R {
+}](f F) []R {
 	if slice == nil {
 		return nil
 	}
