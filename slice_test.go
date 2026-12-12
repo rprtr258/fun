@@ -142,9 +142,9 @@ func ExampleCopy() {
 	// Output: [1 2 3]
 }
 
-func ExampleReverseInplace() {
+func ExampleReverse() {
 	xs := []int{1, 2, 3}
-	fun.ReverseInplace(xs)
+	fun.Reverse(xs)
 	fmt.Println(xs)
 	// Output: [3 2 1]
 }

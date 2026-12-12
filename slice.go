@@ -164,8 +164,8 @@ func Copy[T any](slice ...T) []T {
 	return res
 }
 
-// ReverseInplace reverses slice in place.
-func ReverseInplace[A any](xs []A) {
+// Reverse reverses slice in place.
+func Reverse[A any](xs []A) {
 	zun.Reverse(xs)
 }
 
