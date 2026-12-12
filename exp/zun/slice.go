@@ -198,14 +198,6 @@ func IndexI[T any](
 	return *new(T), -1, false
 }
 
-// Contains returns true if an element is present in a collection.
-func Contains[T comparable](needle T, slice ...T) bool {
-	_, _, ok := Index(func(x T) bool {
-		return x == needle
-	}, slice...)
-	return ok
-}
-
 // cap(res) >= len(slice)
 func SliceToMap[K comparable, V, T any](
 	res map[K]V,

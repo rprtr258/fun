@@ -130,12 +130,6 @@ func ExampleIndex() {
 	// Output: one 1 true
 }
 
-func ExampleContains() {
-	value := "zero"
-	fmt.Println(fun.Contains(value, "zero", "one", "two"))
-	// Output: true
-}
-
 func ExampleSliceToMap() {
 	fmt.Println(fun.SliceToMap[int, int](func(x int, _ int) (int, int) {
 		return x, x * 10

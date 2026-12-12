@@ -139,11 +139,6 @@ func Index[T any, F interface {
 	}
 }
 
-// Contains returns true if an element is present in a collection.
-func Contains[T comparable](needle T, slice ...T) bool {
-	return zun.Contains(needle, slice...)
-}
-
 // SliceToMap returns a map containing key-value pairs provided by transform function applied to elements of the given slice.
 // If any of two pairs would have the same key the last one gets added to the map.
 // The order of keys in returned map is not specified and is not guaranteed to be the same from the original array.
