@@ -11,3 +11,13 @@ type RealNumber interface {
 type Number interface {
 	RealNumber | complex64 | complex128
 }
+
+type isComparable[T any, C comparable] interface {
+	*T
+	*C
+}
+
+type isSlice[TS, T any] interface {
+	*TS
+	*[]T | *Slice[T]
+}

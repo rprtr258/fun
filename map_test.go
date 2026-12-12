@@ -13,7 +13,7 @@ func ExampleKeys() {
 		2: "two",
 	}
 	keys := fun.Keys(dict)
-	fun.SortBy(func(k int) int { return k }, keys...)
+	keys.SortBy(func(k int) int { return k })
 	fmt.Println(keys)
 	// Output: [0 1 2]
 }
@@ -25,7 +25,7 @@ func ExampleValues() {
 		2: "two",
 	}
 	values := fun.Values(dict)
-	fun.SortBy(func(s string) string { return s }, values...)
+	values.SortBy(func(s string) string { return s })
 	fmt.Println(values)
 	// Output: [one two zero]
 }
@@ -37,7 +37,7 @@ func ExampleEntries() {
 		2: "two",
 	}
 	entries := fun.Entries(dict)
-	fun.SortBy(func(kv fun.Pair[int, string]) int { return kv.K }, entries...)
+	entries.SortBy(func(kv fun.Pair[int, string]) int { return kv.K })
 	fmt.Println(entries)
 	// Output: [{0 zero} {1 one} {2 two}]
 }
@@ -73,7 +73,7 @@ func ExampleMapToSlice() {
 	slice := fun.MapToSlice(dict, func(k int, v string) string {
 		return fmt.Sprintf("%d=%s", k, v)
 	})
-	fun.SortBy(func(s string) string { return s }, slice...)
+	slice.SortBy(func(s string) string { return s })
 	fmt.Println(slice)
 	// Output: [0=zero 1=one 2=two]
 }
@@ -87,7 +87,7 @@ func ExampleMapFilterToSlice() {
 	slice := fun.MapFilterToSlice(dict, func(k int, v string) (string, bool) {
 		return fmt.Sprintf("%d=%s", k, v), k%2 == 0
 	})
-	fun.SortBy(func(s string) string { return s }, slice...)
+	slice.SortBy(func(s string) string { return s })
 	fmt.Println(slice)
 	// Output: [0=zero 2=two]
 }
