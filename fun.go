@@ -40,12 +40,6 @@ func Debug[V any](v V) V {
 	return v
 }
 
-// Returns true if map has such key.
-func Has[K comparable, V any](dict map[K]V, key K) bool {
-	_, ok := dict[key]
-	return ok
-}
-
 // Returns first value for which true is returned.
 func Cond[R any](defaultValue R, cases ...func() (R, bool)) R {
 	for _, case_ := range cases {

@@ -1,6 +1,12 @@
 package fun
 
-import "github.com/rprtr258/fun/exp/zun"
+import (
+	"cmp"
+	"fmt"
+	"slices"
+
+	"github.com/rprtr258/fun/exp/zun"
+)
 
 // Map applies function to all elements and returns slice with results.
 func Map[R, T any, F interface {
@@ -106,32 +112,6 @@ func MapFilterToSlice[K comparable, V, R any](dict map[K]V, f func(K, V) (R, boo
 	return res
 }
 
-func Keys[K comparable, V any](dict map[K]V) []K {
-	res := make([]K, 0, len(dict))
-	zun.Keys(&res, dict)
-	return res
-}
-
-func Values[K comparable, V any](dict map[K]V) []V {
-	res := make([]V, 0, len(dict))
-	zun.Values(&res, dict)
-	return res
-}
-
-// Entries makes slice of key/value pairs from map.
-func Entries[K comparable, V any](m map[K]V) []Pair[K, V] {
-	res := make([]Pair[K, V], 0, len(m))
-	zun.MapToSlice(&res, m, func(k K, v V) Pair[K, V] {
-		return Pair[K, V]{k, v}
-	})
-	return res
-}
-
-// FindKeyBy returns the key of the first element predicate returns truthy for.
-func FindKeyBy[K comparable, V any](dict map[K]V, predicate func(K, V) bool) (K, bool) {
-	return zun.FindKeyBy(dict, predicate)
-}
-
 // Uniq returns unique values of slice.
 func Uniq[T comparable](collection ...T) []T {
 	res := make([]T, 0, len(collection))
@@ -178,6 +158,88 @@ func SliceToMap[K comparable, V, T any, F interface {
 		zun.SliceToMapI(res, f, slice...)
 	default:
 		panic("unreachable")
+	}
+	return res
+}
+
+// Copy slice
+func Copy[T any](slice ...T) []T {
+	res := make([]T, len(slice))
+	copy(res, slice)
+	return res
+}
+
+// ReverseInplace reverses slice in place.
+func ReverseInplace[A any](xs []A) {
+	zun.Reverse(xs)
+}
+
+// Subslice returns slice from start to end without panicking on out of bounds
+func Subslice[T any](start, end int, slice ...T) []T {
+	return zun.Subslice(start, end, slice...)
+}
+
+// Chunk divides slice into chunks of size chunkSize
+func Chunk[T any](chunkSize int, slice ...T) [][]T {
+	if chunkSize <= 0 {
+		panic(fmt.Errorf("invalid chunkSize: %d", chunkSize))
+	}
+
+	res := make([][]T, 0, len(slice)/chunkSize+1)
+	for i := 0; i < len(slice); i += chunkSize {
+		res = append(res, Subslice(i, i+chunkSize, slice...))
+	}
+	return res
+}
+
+// ConcatMap is like Map but concatenates results
+func ConcatMap[T, R any](f func(T) []R, slice ...T) []R {
+	res := []R{}
+	for _, elem := range slice {
+		res = append(res, f(elem)...)
+	}
+	return res
+}
+
+// Flatten flattens lists into single list
+func Flatten[T any](slice ...[]T) []T {
+	newLen := zun.Fold(func(x []T, acc int) int { return acc + len(x) }, 0, slice...)
+	res := make([]T, 0, newLen)
+	for _, elem := range slice {
+		res = append(res, elem...)
+	}
+	return res
+}
+
+// All returns true if all elements satisfy the condition
+func All[T any](condition func(T) bool, slice ...T) bool {
+	_, _, ok := zun.Index(func(elem T) bool {
+		return !condition(elem)
+	}, slice...)
+	return !ok
+}
+
+// Any returns true if any element satisfies the condition
+func Any[T any](condition func(T) bool, slice ...T) bool {
+	_, _, ok := zun.Index(func(elem T) bool {
+		return condition(elem)
+	}, slice...)
+	return ok
+}
+
+// SortBy sorts slice in place by given function
+func SortBy[T any, R cmp.Ordered](by func(T) R, slice ...T) {
+	slices.SortFunc(slice, func(i, j T) int {
+		return cmp.Compare(by(i), by(j))
+	})
+}
+
+// GroupBy groups elements by key
+func GroupBy[T any, K comparable](by func(T) K, slice ...T) map[K][]T {
+	res := map[K][]T{}
+	for _, elem := range slice {
+		k := by(elem)
+		res[k] = append(res[k], elem)
 	}
 	return res
 }

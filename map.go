@@ -1,0 +1,35 @@
+package fun
+
+import "github.com/rprtr258/fun/exp/zun"
+
+func Keys[K comparable, V any](dict map[K]V) []K {
+	res := make([]K, 0, len(dict))
+	zun.Keys(&res, dict)
+	return res
+}
+
+func Values[K comparable, V any](dict map[K]V) []V {
+	res := make([]V, 0, len(dict))
+	zun.Values(&res, dict)
+	return res
+}
+
+// Entries makes slice of key/value pairs from map.
+func Entries[K comparable, V any](m map[K]V) []Pair[K, V] {
+	res := make([]Pair[K, V], 0, len(m))
+	zun.MapToSlice(&res, m, func(k K, v V) Pair[K, V] {
+		return Pair[K, V]{k, v}
+	})
+	return res
+}
+
+// FindKeyBy returns the key of the first element predicate returns truthy for.
+func FindKeyBy[K comparable, V any](dict map[K]V, predicate func(K, V) bool) (K, bool) {
+	return zun.FindKeyBy(dict, predicate)
+}
+
+// Returns true if map has such key.
+func Has[K comparable, V any](dict map[K]V, key K) bool {
+	_, ok := dict[key]
+	return ok
+}
