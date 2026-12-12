@@ -98,20 +98,6 @@ func MapErr[R, T any, F interface {
 	return res, nil
 }
 
-// MapToSlice transforms map to slice using transform function. Order is not guaranteed.
-func MapToSlice[K comparable, V, R any](dict map[K]V, f func(K, V) R) []R {
-	res := make([]R, 0, len(dict))
-	zun.MapToSlice(&res, dict, f)
-	return res
-}
-
-// MapFilterToSlice transforms map to slice using transform function and returns only those for which true is returned. Order is not guaranteed.
-func MapFilterToSlice[K comparable, V, R any](dict map[K]V, f func(K, V) (R, bool)) []R {
-	res := make([]R, 0, len(dict))
-	zun.MapFilterToSlice(&res, dict, f)
-	return res
-}
-
 // Uniq returns unique values of slice.
 func Uniq[T comparable](collection ...T) []T {
 	res := make([]T, 0, len(collection))

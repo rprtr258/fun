@@ -33,3 +33,17 @@ func Has[K comparable, V any](dict map[K]V, key K) bool {
 	_, ok := dict[key]
 	return ok
 }
+
+// MapToSlice transforms map to slice using transform function. Order is not guaranteed.
+func MapToSlice[K comparable, V, R any](dict map[K]V, f func(K, V) R) []R {
+	res := make([]R, 0, len(dict))
+	zun.MapToSlice(&res, dict, f)
+	return res
+}
+
+// MapFilterToSlice transforms map to slice using transform function and returns only those for which true is returned. Order is not guaranteed.
+func MapFilterToSlice[K comparable, V, R any](dict map[K]V, f func(K, V) (R, bool)) []R {
+	res := make([]R, 0, len(dict))
+	zun.MapFilterToSlice(&res, dict, f)
+	return res
+}

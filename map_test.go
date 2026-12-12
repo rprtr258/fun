@@ -63,3 +63,31 @@ func ExampleHas() {
 	fmt.Println(fun.Has(dict, 2))
 	// Output: true
 }
+
+func ExampleMapToSlice() {
+	dict := map[int]string{
+		0: "zero",
+		1: "one",
+		2: "two",
+	}
+	slice := fun.MapToSlice(dict, func(k int, v string) string {
+		return fmt.Sprintf("%d=%s", k, v)
+	})
+	fun.SortBy(func(s string) string { return s }, slice...)
+	fmt.Println(slice)
+	// Output: [0=zero 1=one 2=two]
+}
+
+func ExampleMapFilterToSlice() {
+	dict := map[int]string{
+		0: "zero",
+		1: "one",
+		2: "two",
+	}
+	slice := fun.MapFilterToSlice(dict, func(k int, v string) (string, bool) {
+		return fmt.Sprintf("%d=%s", k, v), k%2 == 0
+	})
+	fun.SortBy(func(s string) string { return s }, slice...)
+	fmt.Println(slice)
+	// Output: [0=zero 2=two]
+}
