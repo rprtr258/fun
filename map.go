@@ -15,9 +15,9 @@ func Values[K comparable, V any](dict map[K]V) []V {
 }
 
 // Entries makes slice of key/value pairs from map.
-func Entries[K comparable, V any](m map[K]V) []Pair[K, V] {
-	res := make([]Pair[K, V], 0, len(m))
-	zun.MapToSlice(&res, m, func(k K, v V) Pair[K, V] {
+func Entries[K comparable, V any](dict map[K]V) []Pair[K, V] {
+	res := make([]Pair[K, V], 0, len(dict))
+	zun.MapToSlice(&res, dict, func(k K, v V) Pair[K, V] {
 		return Pair[K, V]{k, v}
 	})
 	return res

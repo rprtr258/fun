@@ -99,10 +99,10 @@ func MapErr[R, T any, F interface {
 }
 
 // Uniq returns unique values of slice.
-func Uniq[T comparable](collection ...T) []T {
-	res := make([]T, 0, len(collection))
-	seen := make(map[T]struct{}, len(collection))
-	for _, x := range collection {
+func Uniq[T comparable](slice ...T) []T {
+	res := make([]T, 0, len(slice))
+	seen := make(map[T]struct{}, len(slice))
+	for _, x := range slice {
 		if _, ok := seen[x]; !ok {
 			seen[x] = struct{}{}
 			res = append(res, x)
