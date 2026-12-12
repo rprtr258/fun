@@ -109,11 +109,6 @@ func ExampleSliceToMap() {
 	// Output: map[0:0 1:10 2:20]
 }
 
-func ExampleCopy() {
-	fmt.Println(fun.Copy(1, 2, 3))
-	// Output: [1 2 3]
-}
-
 func ExampleReverse() {
 	xs := []int{1, 2, 3}
 	fun.Reverse(xs)

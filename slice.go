@@ -143,13 +143,6 @@ func SliceToMap[K comparable, V, T any, F interface {
 	return res
 }
 
-// Copy slice
-func Copy[T any](slice ...T) []T {
-	res := make([]T, len(slice))
-	copy(res, slice)
-	return res
-}
-
 // Reverse reverses slice in place.
 func Reverse[A any](xs []A) {
 	zun.Reverse(xs)
