@@ -8,7 +8,7 @@ import (
 	"slices"
 
 	"github.com/rprtr258/fun"
-	"github.com/rprtr258/fun/set"
+	"golang.org/x/exp/collection/set"
 )
 
 type (
@@ -296,14 +296,14 @@ func (xs Seq[V]) DebugSeqP(prefix string) Seq[V] {
 
 // Unique makes stream of unique elements.
 func Unique[V comparable](xs Seq[V]) Seq[V] {
-	seen := set.New[V](0)
+	seen := set.Of[V]()
 	return func(yield func(V) bool) {
 		xs(func(x V) bool {
 			if !seen.Contains(x) {
 				if !yield(x) {
 					return false
 				}
-				seen.Add(x)
+				seen.Insert(x)
 			}
 			return true
 		})

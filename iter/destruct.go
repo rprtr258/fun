@@ -4,7 +4,7 @@ package iter
 
 import (
 	"github.com/rprtr258/fun"
-	"github.com/rprtr258/fun/set"
+	"golang.org/x/exp/collection/set"
 )
 
 // ForEach invokes a simple function for each element of the seq.
@@ -17,8 +17,8 @@ func (seq Seq[V]) ForEach(f func(V)) {
 
 // ToSet executes the seq and collects all results to a set.
 func ToSet[V comparable](seq Seq[V]) set.Set[V] {
-	set := set.New[V](0)
-	seq.ForEach(func(a V) { set.Add(a) })
+	set := set.Of[V]()
+	seq.ForEach(func(a V) { set.Insert(a) })
 	return set
 }
 
