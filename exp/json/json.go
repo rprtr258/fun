@@ -14,6 +14,40 @@ import (
 
 type Decoder[T any] func(any, *T) error
 
+func Success[T any](x T) Decoder[T] {
+	return func(_ any, res *T) error {
+		*res = x
+		return nil
+	}
+}
+
+func Null[T any](value T) Decoder[T] {
+	return func(v any, res *T) error {
+		if v != nil {
+			return fmt.Errorf("not null")
+		}
+		*res = value
+		return nil
+	}
+}
+
+func Fail[T any](msg string) Decoder[T] {
+	return func(any, *T) error {
+		return fmt.Errorf("%s", msg)
+	}
+}
+
+func Std[T any]() Decoder[T] {
+	return func(v any, res *T) error {
+		b, err := json.Marshal(v)
+		if err != nil {
+			return err
+		}
+
+		return json.Unmarshal(b, res)
+	}
+}
+
 func (decoder Decoder[T]) ParseBytes(b []byte) (T, error) {
 	var v any
 	if err := json.Unmarshal(b, &v); err != nil {
@@ -39,19 +73,18 @@ func primitiveDecoder[T any](v any, res *T) error {
 	return nil
 }
 
-var Int Decoder[int] = func(v any, i *int) error {
-	var f float64
-	if err := primitiveDecoder(v, &f); err != nil {
-		return err
-	}
-	if f != float64(int(f)) {
-		return fmt.Errorf("not an int")
-	}
-	*i = int(f)
-	return nil
-}
-
 var (
+	Int Decoder[int] = func(v any, i *int) error {
+		var f float64
+		if err := primitiveDecoder(v, &f); err != nil {
+			return err
+		}
+		if f != float64(int(f)) {
+			return fmt.Errorf("not an int")
+		}
+		*i = int(f)
+		return nil
+	}
 	String Decoder[string]    = primitiveDecoder[string]
 	Bool   Decoder[bool]      = primitiveDecoder[bool]
 	Float  Decoder[float64]   = primitiveDecoder[float64]
@@ -64,12 +97,11 @@ var (
 		*t, err = time.Parse(time.RFC3339, x)
 		return err
 	}
+	Any Decoder[any] = func(v any, dest *any) error {
+		*dest = v
+		return nil
+	}
 )
-
-func Any(v any, dest *any) error {
-	*dest = v
-	return nil
-}
 
 func Nullable[T any](decoder Decoder[T]) Decoder[fun.Option[T]] {
 	return func(v any, res *fun.Option[T]) error {
@@ -151,29 +183,6 @@ func AndThen[A, B any](da Decoder[A], f func(A) Decoder[B]) Decoder[B] {
 	}
 }
 
-func Success[T any](x T) Decoder[T] {
-	return func(_ any, res *T) error {
-		*res = x
-		return nil
-	}
-}
-
-func Null[T any](value T) Decoder[T] {
-	return func(v any, res *T) error {
-		if v != nil {
-			return fmt.Errorf("not null")
-		}
-		*res = value
-		return nil
-	}
-}
-
-func Fail[T any](msg string) Decoder[T] {
-	return func(any, *T) error {
-		return fmt.Errorf("%s", msg)
-	}
-}
-
 // Decode a Required field.
 func (decoder Decoder[T]) Field(name string) Decoder[T] {
 	return func(v any, res *T) error {
@@ -216,7 +225,7 @@ func (decoder Decoder[T]) Index(i int) Decoder[T] {
 	}
 }
 
-func (da Decoder[T]) Optional(name string, fallback T) Decoder[T] {
+func (decoder Decoder[T]) Optional(name string, fallback T) Decoder[T] {
 	return func(v any, res *T) error {
 		x, ok := v.(map[string]any)
 		if !ok {
@@ -228,7 +237,7 @@ func (da Decoder[T]) Optional(name string, fallback T) Decoder[T] {
 			return nil
 		}
 
-		if err := da(v, res); err != nil {
+		if err := decoder(v, res); err != nil {
 			return err
 		}
 		return nil
@@ -257,22 +266,11 @@ func Option[T any](
 	}
 }
 
-func (d Decoder[T]) Validate(check func(T) error) Decoder[T] {
+func (decoder Decoder[T]) Validate(check func(T) error) Decoder[T] {
 	return func(v any, res *T) error {
-		if err := d(v, res); err != nil {
+		if err := decoder(v, res); err != nil {
 			return err
 		}
 		return check(*res)
-	}
-}
-
-func Std[T any]() Decoder[T] {
-	return func(v any, res *T) error {
-		b, err := json.Marshal(v)
-		if err != nil {
-			return err
-		}
-
-		return json.Unmarshal(b, res)
 	}
 }

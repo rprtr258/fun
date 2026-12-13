@@ -3,8 +3,9 @@ package iter
 // functions to make something from Seq that is not Seq.
 
 import (
-	"github.com/rprtr258/fun"
 	"golang.org/x/exp/collection/set"
+
+	"github.com/rprtr258/fun"
 )
 
 // ForEach invokes a simple function for each element of the seq.
@@ -116,10 +117,10 @@ func (seq Seq[V]) All(p func(V) bool) bool {
 	return res
 }
 
-func (push Seq[V]) Pull() (pull func() (V, bool), stop func()) {
+func (seq Seq[V]) Pull() (pull func() (V, bool), stop func()) {
 	copush := func(more bool, yield func(V) bool) V {
 		if more {
-			push(yield)
+			seq(yield)
 		}
 		var zero V
 		return zero
@@ -155,10 +156,10 @@ func (push Seq[V]) Pull() (pull func() (V, bool), stop func()) {
 }
 
 // Find searches for first element matching the predicate.
-func (xs Seq[V]) Find(p func(V) bool) (V, bool) {
+func (seq Seq[V]) Find(p func(V) bool) (V, bool) {
 	var aa V
 	found := false
-	xs(func(a V) bool {
+	seq(func(a V) bool {
 		if p(a) {
 			found = true
 			aa = a

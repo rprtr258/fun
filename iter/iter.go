@@ -95,12 +95,12 @@ func Concat[V any](seqs ...Seq[V]) Seq[V] {
 // If the two input sequences are not ordered by f,
 // the output sequence will not be ordered by f,
 // but it will still contain every value from x and y exactly once.
-func (x Seq[V]) MergeFunc(y Seq[V], f func(V, V) int) Seq[V] {
+func (seq Seq[V]) MergeFunc(y Seq[V], f func(V, V) int) Seq[V] {
 	return func(yield func(V) bool) {
 		next, stop := y.Pull()
 		defer stop()
 		vy, ok := next()
-		x(func(vx V) bool {
+		seq(func(vx V) bool {
 			for ok && f(vx, vy) > 0 {
 				if !yield(vy) {
 					return false
@@ -146,9 +146,9 @@ func FlatMap[I, O any](seq Seq[I], f func(I) Seq[O]) Seq[O] {
 }
 
 // Flatten simplifies a stream of streams to just the stream of values by concatenating all inner streams.
-func Flatten[V any](seqseq Seq[Seq[V]]) Seq[V] {
+func Flatten[V any](seq Seq[Seq[V]]) Seq[V] {
 	return func(yield func(V) bool) {
-		seqseq(func(seq Seq[V]) bool {
+		seq(func(seq Seq[V]) bool {
 			cont := true
 			seq(func(v V) bool {
 				cont = cont && yield(v)
@@ -161,14 +161,14 @@ func Flatten[V any](seqseq Seq[Seq[V]]) Seq[V] {
 
 // Chunked groups elements by n and produces a stream of slices.
 // Produced chunks must not be retained.
-func Chunked[V any](xs Seq[V], n int) Seq[[]V] {
+func Chunked[V any](seq Seq[V], n int) Seq[[]V] {
 	if n <= 0 {
 		panic(fmt.Sprintf("Chunk must be of positive size, but %d given", n))
 	}
 
 	return func(yield func([]V) bool) {
 		chunk := make([]V, 0, n)
-		xs(func(v V) bool {
+		seq(func(v V) bool {
 			chunk = append(chunk, v)
 			if len(chunk) == n {
 				if !yield(chunk) {
@@ -187,10 +187,10 @@ func Chunked[V any](xs Seq[V], n int) Seq[[]V] {
 }
 
 // Intersperse adds a separator after each stream element.
-func (xs Seq[V]) Intersperse(sep V) Seq[V] {
+func (seq Seq[V]) Intersperse(sep V) Seq[V] {
 	return func(yield func(V) bool) {
 		isFirst := true
-		xs(func(v V) bool {
+		seq(func(v V) bool {
 			if !isFirst && !yield(sep) {
 				return false
 			}
@@ -202,24 +202,24 @@ func (xs Seq[V]) Intersperse(sep V) Seq[V] {
 	}
 }
 
-func (xs Seq2[K, V]) Keys() Seq[K] {
-	return MapFrom2(xs, func(k K, _ V) K {
+func (seq Seq2[K, V]) Keys() Seq[K] {
+	return MapFrom2(seq, func(k K, _ V) K {
 		return k
 	})
 }
 
-func (xs Seq2[K, V]) Values() Seq[V] {
-	return MapFrom2(xs, func(_ K, v V) V {
+func (seq Seq2[K, V]) Values() Seq[V] {
+	return MapFrom2(seq, func(_ K, v V) V {
 		return v
 	})
 }
 
 // Repeat appends the same stream infinitely.
-func (xs Seq[V]) Repeat() Seq[V] {
+func (seq Seq[V]) Repeat() Seq[V] {
 	return func(yield func(V) bool) {
 		for {
 			cont := true
-			xs(func(x V) bool {
+			seq(func(x V) bool {
 				cont = cont && yield(x)
 				return cont
 			})
@@ -231,14 +231,14 @@ func (xs Seq[V]) Repeat() Seq[V] {
 }
 
 // Take cuts the stream after n elements.
-func (xs Seq[V]) Take(n int) Seq[V] {
+func (seq Seq[V]) Take(n int) Seq[V] {
 	if n < 0 {
 		panic(fmt.Sprintf("Take size must be non-negative, but %d given", n))
 	}
 
 	return func(yield func(V) bool) {
 		took := 0
-		xs(func(v V) bool {
+		seq(func(v V) bool {
 			if took == n {
 				return false
 			}
@@ -250,10 +250,10 @@ func (xs Seq[V]) Take(n int) Seq[V] {
 }
 
 // Skip skips n elements in the stream.
-func (xs Seq[V]) Skip(n int) Seq[V] {
+func (seq Seq[V]) Skip(n int) Seq[V] {
 	return func(yield func(V) bool) {
 		skipped := 0
-		xs(func(v V) bool {
+		seq(func(v V) bool {
 			if skipped == n {
 				if !yield(v) {
 					return false
@@ -276,29 +276,29 @@ func (seq Seq[V]) Filter(p func(V) bool) Seq[V] {
 }
 
 // TakeWhile takes elements while predicate is true.
-func (xs Seq[V]) TakeWhile(p func(V) bool) Seq[V] {
+func (seq Seq[V]) TakeWhile(p func(V) bool) Seq[V] {
 	return func(yield func(V) bool) {
-		xs(func(v V) bool {
+		seq(func(v V) bool {
 			return p(v) && yield(v)
 		})
 	}
 }
 
 // DebugSeq prints every processed element, without changing it.
-func (xs Seq[V]) DebugSeq() Seq[V] {
-	return Map(xs, fun.Debug[V])
+func (seq Seq[V]) DebugSeq() Seq[V] {
+	return Map(seq, fun.Debug[V])
 }
 
 // DebugSeqP prints every processed element, without changing it.
-func (xs Seq[V]) DebugSeqP(prefix string) Seq[V] {
-	return Map(xs, fun.DebugP[V](prefix))
+func (seq Seq[V]) DebugSeqP(prefix string) Seq[V] {
+	return Map(seq, fun.DebugP[V](prefix))
 }
 
 // Unique makes stream of unique elements.
-func Unique[V comparable](xs Seq[V]) Seq[V] {
+func Unique[V comparable](seq Seq[V]) Seq[V] {
 	seen := set.Of[V]()
 	return func(yield func(V) bool) {
-		xs(func(x V) bool {
+		seq(func(x V) bool {
 			if !seen.Contains(x) {
 				if !yield(x) {
 					return false
