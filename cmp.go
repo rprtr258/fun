@@ -3,32 +3,6 @@ package fun
 
 import "cmp"
 
-// Min returns the minimum of the given values
-func Min[T cmp.Ordered](xs ...T) T {
-	if len(xs) == 0 {
-		return Zero[T]()
-	}
-
-	res := xs[0]
-	for _, x := range xs[1:] {
-		res = min(res, x)
-	}
-	return res
-}
-
-// Max returns the maximum of the given values
-func Max[T cmp.Ordered](xs ...T) T {
-	if len(xs) == 0 {
-		return Zero[T]()
-	}
-
-	res := xs[0]
-	for _, x := range xs[1:] {
-		res = max(res, x)
-	}
-	return res
-}
-
 // Clamp returns x clamped between low and high
 func Clamp[T cmp.Ordered](x, low, high T) T {
 	return max(low, min(x, high))

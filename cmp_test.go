@@ -6,16 +6,6 @@ import (
 	"github.com/rprtr258/fun"
 )
 
-func ExampleMin() {
-	fmt.Println(fun.Min(1, 2, 3))
-	// 1
-}
-
-func ExampleMax() {
-	fmt.Println(fun.Max(1, 2, 3))
-	// 3
-}
-
 func ExampleClamp() {
 	fmt.Println(fun.Clamp(99, 1, 10))
 	// 10
