@@ -103,23 +103,25 @@ var (
 	}
 )
 
-func Nullable[T any](decoder Decoder[T]) Decoder[fun.Option[T]] {
-	return func(v any, res *fun.Option[T]) error {
+func (decoder Decoder[T]) Nullable[OT fun.Option[T]]() Decoder[OT] {
+	return func(v any, res_ *OT) error {
 		if v == nil {
 			return nil
 		}
 
+		var res fun.Option[T]
 		if err := decoder(v, &res.Value); err != nil {
 			return nil
 		}
 
 		res.Valid = true
+		*res_ = OT(res)
 		return nil
 	}
 }
 
-func Dict[T any](decoder Decoder[T]) Decoder[map[string]T] {
-	return func(v any, res *map[string]T) error {
+func (decoder Decoder[T]) Dict[MT map[string]T]() Decoder[MT] {
+	return func(v any, res *MT) error {
 		vmap, ok := v.(map[string]any)
 		if !ok {
 			return fmt.Errorf("not a dict")
@@ -138,8 +140,8 @@ func Dict[T any](decoder Decoder[T]) Decoder[map[string]T] {
 	}
 }
 
-func List[T any](decoder Decoder[T]) Decoder[[]T] {
-	return func(v any, res *[]T) error {
+func (decoder Decoder[T]) List[TS []T]() Decoder[TS] {
+	return func(v any, res *TS) error {
 		switch v := v.(type) {
 		case nil: // parse null to nil slice
 			*res = nil
@@ -173,10 +175,10 @@ func OneOf[T any](decoders ...Decoder[T]) Decoder[T] {
 	}
 }
 
-func AndThen[A, B any](da Decoder[A], f func(A) Decoder[B]) Decoder[B] {
-	return func(v any, res *B) error {
-		var a A
-		if err := da(v, &a); err != nil {
+func (decoder Decoder[T]) AndThen[R any](f func(T) Decoder[R]) Decoder[R] {
+	return func(v any, res *R) error {
+		var a T
+		if err := decoder(v, &a); err != nil {
 			return err
 		}
 		return f(a)(v, res)
@@ -244,11 +246,8 @@ func (decoder Decoder[T]) Optional(name string, fallback T) Decoder[T] {
 	}
 }
 
-func Option[T any](
-	name string,
-	da Decoder[T],
-) Decoder[fun.Option[T]] {
-	return func(v any, res *fun.Option[T]) error {
+func (decoder Decoder[T]) Option[OT fun.Option[T]](name string) Decoder[OT] {
+	return func(v any, res_ *OT) error {
 		x, ok := v.(map[string]any)
 		if !ok {
 			return nil
@@ -259,9 +258,11 @@ func Option[T any](
 			return nil
 		}
 
-		if err := da(v, &res.Value); err != nil {
+		var res fun.Option[T]
+		if err := decoder(v, &res.Value); err != nil {
 			return err
 		}
+		*res_ = OT(res)
 		return nil
 	}
 }

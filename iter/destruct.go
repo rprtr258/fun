@@ -9,27 +9,27 @@ import (
 )
 
 // ForEach invokes a simple function for each element of the seq.
-func (seq Seq[V]) ForEach(f func(V)) {
-	seq(func(v V) bool {
+func (seq Seq[T]) ForEach(f func(T)) {
+	seq(func(v T) bool {
 		f(v)
 		return true
 	})
 }
 
 // ToSet executes the seq and collects all results to a set.
-func ToSet[V comparable](seq Seq[V]) set.Set[V] {
-	set := set.Of[V]()
-	seq.ForEach(func(a V) { set.Insert(a) })
+func (seq Seq[T]) ToSet[C comparable, _ fun.Equal[C, T]]() set.Set[C] {
+	set := set.Of[C]()
+	any(seq).(Seq[C]).ForEach(func(v C) { set.Insert(v) })
 	return set
 }
 
 // Head takes the first element if present.
-func (seq Seq[V]) Head() (V, bool) {
+func (seq Seq[T]) Head() (T, bool) {
 	var (
-		res V
+		res T
 		ok  bool
 	)
-	seq(func(v V) bool {
+	seq(func(v T) bool {
 		res, ok = v, true
 		return false
 	})
@@ -37,9 +37,9 @@ func (seq Seq[V]) Head() (V, bool) {
 }
 
 // Reduce reduces seq into one value using given operation.
-func Reduce[A, B any](seq Seq[B], start A, op func(A, B) A) A {
+func (seq Seq[T]) Reduce[R any](start R, op func(R, T) R) R {
 	acc := start
-	seq(func(b B) bool {
+	seq(func(b T) bool {
 		acc = op(acc, b)
 		return true
 	})
@@ -47,17 +47,17 @@ func Reduce[A, B any](seq Seq[B], start A, op func(A, B) A) A {
 }
 
 // Sum finds sum of elements in stream.
-func Sum[A fun.Number](xs Seq[A]) A {
-	var zero A
-	return Reduce(xs, zero, func(x A, y A) A {
+func (seq Seq[T]) Sum[N fun.Addable, _ fun.Equal[T, N]]() N {
+	var zero N
+	return any(seq).(Seq[N]).Reduce(zero, func(x, y N) N {
 		return x + y
 	})
 }
 
 // Count returns seq length.
-func (seq Seq[V]) Count() int {
+func (seq Seq[T]) Count() int {
 	res := 0
-	seq(func(V) bool {
+	seq(func(T) bool {
 		res++
 		return true
 	})
@@ -65,9 +65,9 @@ func (seq Seq[V]) Count() int {
 }
 
 // Group groups elements by a function that returns a key.
-func Group[K comparable, V any](seq Seq[V], by func(V) K) map[K][]V {
-	res := make(map[K][]V)
-	seq(func(v V) bool {
+func (seq Seq[T]) Group[K comparable](by func(T) K) map[K][]T {
+	res := make(map[K][]T)
+	seq(func(v T) bool {
 		key := by(v)
 		res[key] = append(res[key], v)
 		return true
@@ -76,9 +76,9 @@ func Group[K comparable, V any](seq Seq[V], by func(V) K) map[K][]V {
 }
 
 // GroupAggregate is a convenience function that groups and then maps the subslices.
-func GroupAggregate[A, B any, K comparable](seq Seq[A], by func(A) K, aggregate func([]A) B) map[K]B {
-	tmp := Group(seq, by)
-	res := make(map[K]B, len(tmp))
+func (seq Seq[T]) GroupAggregate[R any, K comparable](by func(T) K, aggregate func([]T) R) map[K]R {
+	tmp := seq.Group(by)
+	res := make(map[K]R, len(tmp))
 	for k, v := range tmp {
 		res[k] = aggregate(v)
 	}
@@ -86,19 +86,19 @@ func GroupAggregate[A, B any, K comparable](seq Seq[A], by func(A) K, aggregate 
 }
 
 // ToCounterBy consumes the seq and returns Counter with count of how many times each key was seen.
-func ToCounterBy[K comparable, V any](seq Seq[V], by func(V) K) map[K]int {
-	return GroupAggregate(seq, by, func(ys []V) int { return len(ys) })
+func (seq Seq[T]) ToCounterBy[K comparable](by func(T) K) map[K]int {
+	return seq.GroupAggregate(by, func(ys []T) int { return len(ys) })
 }
 
 // ToCounter consumes the seq makes Counter with count of how many times each element was seen.
-func ToCounter[V comparable](seq Seq[V]) map[V]int {
-	return ToCounterBy(seq, func(v V) V { return v })
+func (seq Seq[T]) ToCounter[C comparable, _ fun.Equal[C, T]]() map[C]int {
+	return any(seq).(Seq[C]).ToCounterBy(func(v C) C { return v })
 }
 
 // Any consumes the seq and checks if any of the seq elements matches the predicate
-func (seq Seq[V]) Any(p func(V) bool) bool {
+func (seq Seq[T]) Any(p func(T) bool) bool {
 	found := false
-	seq(func(v V) bool {
+	seq(func(v T) bool {
 		found = p(v)
 		return !found
 	})
@@ -106,9 +106,9 @@ func (seq Seq[V]) Any(p func(V) bool) bool {
 }
 
 // All consumes the seq and checks if all of the seq elements match the predicate
-func (seq Seq[V]) All(p func(V) bool) bool {
+func (seq Seq[T]) All(p func(T) bool) bool {
 	res := true
-	seq(func(v V) bool {
+	seq(func(v T) bool {
 		if !p(v) {
 			res = false
 		}
@@ -117,19 +117,19 @@ func (seq Seq[V]) All(p func(V) bool) bool {
 	return res
 }
 
-func (seq Seq[V]) Pull() (pull func() (V, bool), stop func()) {
-	copush := func(more bool, yield func(V) bool) V {
+func (seq Seq[T]) Pull() (pull func() (T, bool), stop func()) {
+	copush := func(more bool, yield func(T) bool) T {
 		if more {
 			seq(yield)
 		}
-		var zero V
+		var zero T
 		return zero
 	}
 
 	cin := make(chan bool)
-	cout := make(chan V)
+	cout := make(chan T)
 	running := true
-	resume := func(in bool) (out V, ok bool) {
+	resume := func(in bool) (out T, ok bool) {
 		if !running {
 			return
 		}
@@ -137,7 +137,7 @@ func (seq Seq[V]) Pull() (pull func() (V, bool), stop func()) {
 		out = <-cout
 		return out, running
 	}
-	yield := func(out V) bool {
+	yield := func(out T) bool {
 		cout <- out
 		return <-cin
 	}
@@ -146,7 +146,7 @@ func (seq Seq[V]) Pull() (pull func() (V, bool), stop func()) {
 		running = false
 		cout <- out
 	}()
-	pull = func() (V, bool) {
+	pull = func() (T, bool) {
 		return resume(true)
 	}
 	stop = func() {
@@ -156,10 +156,10 @@ func (seq Seq[V]) Pull() (pull func() (V, bool), stop func()) {
 }
 
 // Find searches for first element matching the predicate.
-func (seq Seq[V]) Find(p func(V) bool) (V, bool) {
-	var aa V
+func (seq Seq[T]) Find(p func(T) bool) (T, bool) {
+	var aa T
 	found := false
-	seq(func(a V) bool {
+	seq(func(a T) bool {
 		if p(a) {
 			found = true
 			aa = a

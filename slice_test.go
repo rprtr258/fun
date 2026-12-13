@@ -11,10 +11,10 @@ import (
 	"github.com/rprtr258/fun"
 )
 
-func ExampleMap() {
-	fmt.Println(fun.Map[string, int64](func(x int64, _ int) string {
+func ExampleSlice_Map() {
+	fmt.Println(fun.Slice[int64]{0, 1, 2}.Map[string](func(x int64, _ int) string {
 		return strconv.FormatInt(x, 10)
-	}, 0, 1, 2))
+	}))
 	// Output: [0 1 2]
 }
 
@@ -22,7 +22,7 @@ func TestMap_noIndex(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range map[string]struct {
-		slice    []int
+		slice    fun.Slice[int]
 		f        func(int) int
 		expected []int
 	}{
@@ -51,88 +51,88 @@ func TestMap_noIndex(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			assert.Equal(t, test.expected, fun.Map[int](test.f, test.slice...))
+			assert.Equal(t, test.expected, test.slice.Map[int](test.f))
 		})
 	}
 }
 
-func ExampleFilter() {
-	fmt.Println(fun.Filter[int64](func(x int64, _ int) bool {
+func ExampleSlice_Filter() {
+	fmt.Println(fun.Slice[int64]{0, 1, 2}.Filter(func(x int64, _ int) bool {
 		return x%2 == 0
-	}, 0, 1, 2))
+	}))
 	// Output: [0 2]
 }
 
-func ExampleFilterMap() {
-	fmt.Println(fun.FilterMap[string, int64](func(x int64, _ int) (string, bool) {
+func ExampleSlice_FilterMap() {
+	fmt.Println(fun.Slice[int64]{0, 1, 2}.FilterMap[string](func(x int64, _ int) (string, bool) {
 		return strconv.FormatInt(x, 10), x%2 == 0
-	}, 0, 1, 2))
+	}))
 	// Output: [0 2]
 }
 
-func ExampleMapDict() {
+func ExampleSlice_MapDict() {
 	dict := map[int]string{
 		0: "zero",
 		1: "one",
 		2: "two",
 	}
-	fmt.Println(fun.MapDict(dict, 0, 1, 2))
+	fmt.Println(fun.Slice[int]{0, 1, 2}.MapDict[int, *int](dict))
 	// Output: [zero one two]
 }
 
-func ExampleMapErr() {
-	fmt.Println(fun.MapErr[string, int64](func(x int64, _ int) (string, error) {
+func ExampleSlice_MapErr() {
+	fmt.Println(fun.Slice[int64]{0, 1, 2}.MapErr[string](func(x int64, _ int) (string, error) {
 		if x%2 == 0 {
 			return strconv.FormatInt(x, 10), nil
 		}
 		return "", errors.New("odd")
-	}, 0, 1, 2))
+	}))
 	// Output: [] odd
 }
 
-func ExampleUniq() {
-	fmt.Println(fun.Uniq(1, 2, 3, 1, 2))
+func ExampleSlice_Uniq() {
+	fmt.Println(fun.Slice[int]{1, 2, 3, 1, 2}.Uniq[int, *int]())
 	// Output: [1 2 3]
 }
 
-func ExampleIndex() {
-	fmt.Println(fun.Index(func(s string, _ int) bool {
+func ExampleSlice_Index() {
+	fmt.Println(fun.Slice[string]{"zero", "one", "two"}.Index(func(s string, _ int) bool {
 		return strings.HasPrefix(s, "o")
-	}, "zero", "one", "two"))
+	}))
 	// Output: one 1 true
 }
 
-func ExampleSliceToMap() {
-	fmt.Println(fun.SliceToMap[int, int](func(x int, _ int) (int, int) {
+func ExampleSlice_ToMap() {
+	fmt.Println(fun.Slice[int]{0, 1, 2}.ToMap[int, int](func(x int, _ int) (int, int) {
 		return x, x * 10
-	}, 0, 1, 2))
+	}))
 	// Output: map[0:0 1:10 2:20]
 }
 
-func ExampleReverse() {
-	xs := []int{1, 2, 3}
-	fun.Reverse(xs)
+func ExampleSlice_Reverse() {
+	xs := fun.Slice[int]{1, 2, 3}
+	xs.Reverse()
 	fmt.Println(xs)
 	// Output: [3 2 1]
 }
 
-func ExampleSubslice() {
-	xs := []int{1, 2, 3, 4, 5}
-	fmt.Println(fun.Subslice(1, 4, xs...))
+func ExampleSlice_Subslice() {
+	xs := fun.Slice[int]{1, 2, 3, 4, 5}
+	fmt.Println(xs.Subslice(1, 4))
 	// Output: [2 3 4]
 }
 
-func ExampleChunk() {
-	xs := []int{1, 2, 3, 4, 5}
-	fmt.Println(fun.Chunk(2, xs...))
+func ExampleSlice_Chunk() {
+	xs := fun.Slice[int]{1, 2, 3, 4, 5}
+	fmt.Println(xs.Chunk(2))
 	// Output: [[1 2] [3 4] [5]]
 }
 
-func TestChunk(t *testing.T) {
+func TestSlice_Chunk(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range map[string]struct {
-		slice     []int
+		slice     fun.Slice[int]
 		chunkSize int
 		want      [][]int
 	}{
@@ -149,25 +149,24 @@ func TestChunk(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-
-			got := fun.Chunk(test.chunkSize, test.slice...)
+			got := test.slice.Chunk(test.chunkSize)
 			assert.Equal(t, test.want, got)
 		})
 	}
 }
 
-func ExampleConcatMap() {
-	fmt.Println(fun.ConcatMap(func(x int) []int {
+func ExampleSlice_ConcatMap() {
+	fmt.Println(fun.Slice[int]{0, 1, 2}.ConcatMap(func(x int) []int {
 		return []int{x, x + 10, x + 100}
-	}, 0, 1, 2))
+	}))
 	// Output: [0 10 100 1 11 101 2 12 102]
 }
 
-func TestFlatten(t *testing.T) {
+func TestSlice_Flatten(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range map[string]struct {
-		slices [][]int
+		slices fun.Slice[[]int]
 		want   []int
 	}{
 		"multiple": {
@@ -194,38 +193,55 @@ func TestFlatten(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			got := fun.Flatten(test.slices...)
+			got := test.slices.Flatten[int, *[]int]()
 			assert.Equal(t, test.want, got)
 		})
 	}
 }
 
-func ExampleAll() {
-	fmt.Println(fun.All(func(x int) bool {
+func TestSlice_Flatten_named(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t,
+		[]int{1, 2, 3},
+		fun.Slice[fun.Slice[int]]{{1, 2}, {3}}.Flatten[int, *fun.Slice[int]]())
+	assert.Equal(t,
+		[]int{},
+		fun.Slice[[]int]{nil}.Flatten[int, *[]int]())
+}
+
+func ExampleSlice_All() {
+	fmt.Println(fun.Slice[int]{0, 2, 4}.All(func(x int) bool {
 		return x%2 == 0
-	}, 0, 2, 4))
+	}))
 	// Output: true
 }
 
-func ExampleAny() {
-	fmt.Println(fun.Any(func(x int) bool {
+func ExampleSlice_Any() {
+	fmt.Println(fun.Slice[int]{0, 1, 2}.Any(func(x int) bool {
 		return x%2 == 0
-	}, 0, 1, 2))
+	}))
 	// Output: true
 }
 
-func ExampleSortBy() {
-	xs := []int{1, 2, 3, 4, 5}
-	fun.SortBy(func(x int) int {
+func ExampleSlice_SortBy() {
+	xs := fun.Slice[int]{1, 2, 3, 4, 5}
+	xs.SortBy(func(x int) int {
 		return -x
-	}, xs...)
+	})
 	fmt.Println(xs)
 	// Output: [5 4 3 2 1]
 }
 
-func ExampleGroupBy() {
-	fmt.Println(fun.GroupBy(func(x int) int {
+func ExampleSlice_GroupBy() {
+	fmt.Println(fun.Slice[int]{0, 1, 2, 3, 4}.GroupBy(func(x int) int {
 		return x % 2
-	}, 0, 1, 2, 3, 4))
+	}))
 	// Output: map[0:[0 2 4] 1:[1 3]]
+}
+
+func ExampleSlice_Contains() {
+	value := "zero"
+	fmt.Println(fun.Slice[string]{"zero", "one", "two"}.Contains[string, *string](value))
+	// Output: true
 }
