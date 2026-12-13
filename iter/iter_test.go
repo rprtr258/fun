@@ -216,7 +216,7 @@ func TestIntersperse(t *testing.T) {
 func TestIntersperseEmpty(t *testing.T) {
 	t.Parallel()
 
-	got := iter.FromNothing[int]().Intersperse(0).Slice()
+	got := iter.FromMany[int]().Intersperse(0).Slice()
 	assert.Equal(t, []int(nil), got)
 }
 

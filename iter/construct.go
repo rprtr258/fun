@@ -62,12 +62,6 @@ func FromGenerator[A any](x0 A, f func(A) A) Seq[A] {
 	}
 }
 
-// FromNothing returns an empty stream.
-func FromNothing[A any]() Seq[A] {
-	return func(yield func(A) bool) {
-	}
-}
-
 // FromRange makes stream starting with start, step equal to step and going up to end, but not including end.
 func FromRange[N cmp.Ordered](start, end, step N) Seq[N] {
 	return func(yield func(N) bool) {
