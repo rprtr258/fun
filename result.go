@@ -91,3 +91,18 @@ func (r Result[T]) ReifyErr(f func(error) error) Result[T] {
 	}
 	return r
 }
+
+func (r Result[T]) Wrap(msg string) Result[T] {
+	if r.Err != nil {
+		return Result[T]{r.Value, fmt.Errorf("%s: %w", msg, r.Err)}
+	}
+	return r
+}
+
+func (r Result[T]) Wrapf(format string, args ...any) Result[T] {
+	if r.Err != nil {
+		msg := fmt.Sprintf(format, args...)
+		return Result[T]{r.Value, fmt.Errorf("%s: %w", msg, r.Err)}
+	}
+	return r
+}
