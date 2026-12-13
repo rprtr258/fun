@@ -30,7 +30,7 @@ var (
 func TestStream(t *testing.T) {
 	t.Parallel()
 
-	assertStream(t, iter.Map(iter.FromMany(10, 11, 12), mul2), []int{20, 22, 24})
+	assertStream(t, iter.FromMany(10, 11, 12).Map(mul2), []int{20, 22, 24})
 }
 
 func TestGenerate(t *testing.T) {
@@ -64,17 +64,20 @@ func TestNats10(t *testing.T) {
 func TestSum(t *testing.T) {
 	t.Parallel()
 
-	sum := iter.Sum(nats10)
+	sum := nats10.Sum[int, *int]()
 	assert.Equal(t, 45, sum)
+
+	sum2 := iter.FromMany("a", "b", "c").Sum[string, *string]()
+	assert.Equal(t, "abc", sum2)
 }
 
 func TestFlatMap(t *testing.T) {
 	t.Parallel()
 
-	nats3 := func(yield func(int) bool) {
+	nats3 := iter.Seq[int](func(yield func(int) bool) {
 		_ = !yield(0) || !yield(1) || !yield(2)
-	}
-	assertStream(t, iter.FlatMap(nats3, func(i int) iter.Seq[int] {
+	})
+	assertStream(t, nats3.FlatMap(func(i int) iter.Seq[int] {
 		return func(yield func(int) bool) {
 			_ = !yield(i*3) || !yield(i*4) || !yield(i*5)
 		}
@@ -88,10 +91,10 @@ func TestFlatMap(t *testing.T) {
 func TestFlatMap2(t *testing.T) {
 	t.Parallel()
 
-	floatsNested := iter.FlatMap(nats10, func(i int) iter.Seq[float32] {
+	floatsNested := nats10.FlatMap(func(i int) iter.Seq[float32] {
 		return iter.FromMany(float32(i), float32(2*i))
 	})
-	floats := iter.Sum(floatsNested)
+	floats := floatsNested.Sum[float32, *float32]()
 	assert.Equal(t, float32(45+45*2), floats)
 }
 
@@ -100,7 +103,7 @@ func TestChunks(t *testing.T) {
 
 	// chunks cant be retained which doesnt allow to use assertStream
 	i := 0
-	iter.Chunked(nats.Take(19), 10)(func(chunk []int) bool {
+	nats.Take(19).Chunked(10)(func(chunk []int) bool {
 		switch i {
 		case 0:
 			assert.Equal(t, []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, chunk)
@@ -130,24 +133,27 @@ func TestForEach(t *testing.T) {
 func TestFilter(t *testing.T) {
 	t.Parallel()
 
-	sumEven := iter.Sum(nats10.Filter(isEven))
+	sumEven := nats10.
+		Filter(isEven).
+		Sum[int, *int]()
 	assert.Equal(t, 20, sumEven)
 }
 
 func TestUnique(t *testing.T) {
 	t.Parallel()
 
-	intsSet := iter.Unique(iter.FromMany(0, 0, 1, 1, 1, 1, 2, 0, 1, 2, 2, 1, 0))
-	assert.Equal(t, 3, intsSet.Count())
+	ints := iter.FromMany(0, 0, 1, 1, 1, 1, 2, 0, 1, 2, 2, 1, 0).Unique[int, *int]().Count()
+	assert.Equal(t, 3, ints)
 }
 
 func TestGroupBy(t *testing.T) {
 	t.Parallel()
 
-	intsDuplicated := iter.FlatMap(nats10, func(i int) iter.Seq[int] {
-		return iter.Map(nats10, func(j int) int { return i + j })
-	})
-	intsGroups := iter.Group(intsDuplicated, func(i int) int { return i })
+	intsGroups := nats10.
+		FlatMap(func(i int) iter.Seq[int] {
+			return nats10.Map(func(j int) int { return i + j })
+		}).
+		Group(func(i int) int { return i })
 	assert.Equal(t, 19, len(intsGroups))
 	for k, as := range intsGroups {
 		assert.Equal(t, k, as[0])
@@ -163,8 +169,8 @@ func TestGrouped(t *testing.T) {
 	[6, 7, 8] <-
 	[9]
 	*/
-	s := iter.
-		Chunked(nats10, 3).
+	s := nats10.
+		Chunked(3).
 		Map(func(chunk []int) []int {
 			return append([]int(nil), chunk...)
 		})
@@ -179,7 +185,7 @@ func TestGrouped(t *testing.T) {
 func TestGroupByMapCount(t *testing.T) {
 	t.Parallel()
 
-	counter := iter.ToCounterBy(nats10, isEven)
+	counter := nats10.ToCounterBy(isEven)
 	assert.Equal(t, 5, counter[false])
 	assert.Equal(t, 5, counter[true])
 }
@@ -198,11 +204,11 @@ func TestChain(t *testing.T) {
 func TestFlatten(t *testing.T) {
 	t.Parallel()
 
-	got := iter.Flatten(iter.FromMany([]iter.Seq[int]{
+	got := iter.FromMany([]iter.Seq[int]{
 		iter.FromMany(1, 2),
 		iter.FromMany(3, 4, 5),
 		iter.FromMany(6),
-	}...)).Slice()
+	}...).Flatten[int, *iter.Seq[int]]().Slice()
 	assert.Equal(t, []int{1, 2, 3, 4, 5, 6}, got)
 }
 
@@ -282,11 +288,11 @@ func TestFilterMap(t *testing.T) {
 func TestPaged(t *testing.T) {
 	t.Parallel()
 
-	assertStream(t, iter.Paged(iter.FromMany(
+	assertStream(t, iter.FromMany(
 		[]int{1, 2, 3},
 		[]int{4, 5, 6},
 		[]int{7},
-	)), []int{1, 2, 3, 4, 5, 6, 7})
+	).Paged[int, *[]int](), []int{1, 2, 3, 4, 5, 6, 7})
 }
 
 func TestRange(t *testing.T) {
