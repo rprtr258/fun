@@ -1,12 +1,18 @@
 module github.com/rprtr258/fun
 
-go 1.27.0
+go 1.27.5
 
-tool gotest.tools/gotestsum
+tool (
+	gotest.tools/gotestsum
+	miren.dev/proof/cmd/proofgen
+	miren.dev/proof/cmd/proofreport
+	miren.dev/proof/cmd/proofvet
+)
 
 require (
 	github.com/rprtr258/assert v0.2.0
 	golang.org/x/exp/collection v0.0.0-20261211212107-2c960c75c82f
+	miren.dev/proof v1.2.0
 )
 
 require (

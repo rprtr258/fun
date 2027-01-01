@@ -245,3 +245,16 @@ func ExampleSlice_Contains() {
 	fmt.Println(fun.Slice[string]{"zero", "one", "two"}.Contains[string, *string](value))
 	// Output: true
 }
+
+func TestSubsliceBounds(t *testing.T) {
+	t.Parallel()
+	xs := fun.Slice[int]{1, 2, 3}
+	for _, bounds := range [][2]int{{5, 7}, {-5, -2}, {2, 1}, {1, 1}} {
+		if got := xs.Subslice(bounds[0], bounds[1]); len(got) != 0 {
+			t.Errorf("Subslice%v = %v, want empty", bounds, got)
+		}
+	}
+	if got := xs.Subslice(-1, 5); len(got) != len(xs) || &got[0] != &xs[0] {
+		t.Errorf("expected a view of the full slice, got %v", got)
+	}
+}

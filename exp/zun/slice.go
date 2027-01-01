@@ -1,11 +1,19 @@
 package zun
 
+import "miren.dev/proof/constrain"
+
 // len(res) >= len(slice)
 func Map[R, T any](
 	res []R,
 	f func(T) R,
 	slice ...T,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return len(res) >= len(slice) })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, x := range slice {
 		res[i] = f(x)
 	}
@@ -17,6 +25,12 @@ func MapI[R, T any](
 	f func(T, int) R,
 	slice ...T,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return len(res) >= len(slice) })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, x := range slice {
 		res[i] = f(x, i)
 	}
@@ -28,6 +42,12 @@ func Filter[T any](
 	f func(T) bool,
 	slice ...T,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for _, x := range slice {
 		if f(x) {
 			*res = append(*res, x)
@@ -41,6 +61,12 @@ func FilterI[T any](
 	f func(T, int) bool,
 	slice ...T,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, x := range slice {
 		if f(x, i) {
 			*res = append(*res, x)
@@ -54,6 +80,12 @@ func FilterMap[R, T any](
 	f func(T) (R, bool),
 	slice ...T,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for _, x := range slice {
 		if y, ok := f(x); ok {
 			*res = append(*res, y)
@@ -67,6 +99,12 @@ func FilterMapI[R, T any](
 	f func(T, int) (R, bool),
 	slice ...T,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, x := range slice {
 		if y, ok := f(x, i); ok {
 			*res = append(*res, y)
@@ -81,6 +119,12 @@ func MapErr[R, T any](
 	f func(T) (R, error),
 	slice ...T,
 ) error {
+	constrain.Needs()
+	constrain.Requires(func() bool { return len(res) >= len(slice) })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, x := range slice {
 		y, err := f(x)
 		if err != nil {
@@ -99,6 +143,12 @@ func MapErrI[R, T any](
 	f func(T, int) (R, error),
 	slice ...T,
 ) error {
+	constrain.Needs()
+	constrain.Requires(func() bool { return len(res) >= len(slice) })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, x := range slice {
 		y, err := f(x, i)
 		if err != nil {
@@ -116,6 +166,12 @@ func MapToSlice[K comparable, V, R any](
 	dict map[K]V,
 	f func(K, V) R,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for k, v := range dict {
 		*res = append(*res, f(k, v))
 	}
@@ -127,6 +183,12 @@ func MapFilterToSlice[K comparable, V, R any](
 	dict map[K]V,
 	f func(K, V) (R, bool),
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for k, v := range dict {
 		y, ok := f(k, v)
 		if !ok {
@@ -141,6 +203,14 @@ func Keys[K comparable, V any](
 	res *[]K,
 	dict map[K]V,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for k := range dict {
 		*res = append(*res, k)
 	}
@@ -151,6 +221,14 @@ func Values[K comparable, V any](
 	res *[]V,
 	dict map[K]V,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for _, v := range dict {
 		*res = append(*res, v)
 	}
@@ -161,6 +239,11 @@ func FindKeyBy[K comparable, V any](
 	dict map[K]V,
 	predicate func(K, V) bool,
 ) (K, bool) {
+	constrain.Needs()
+	constrain.Func(predicate, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for k, v := range dict {
 		if predicate(k, v) {
 			return k, true
@@ -175,6 +258,12 @@ func Index[T any](
 	find func(T) bool,
 	slice ...T,
 ) (T, int, bool) {
+	constrain.Needs()
+	constrain.Ensures(func(_ T, i int, _ bool) bool { return -1 <= i && i < len(slice) })
+	constrain.Func(find, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, x := range slice {
 		if find(x) {
 			return x, i, true
@@ -189,6 +278,12 @@ func IndexI[T any](
 	find func(T, int) bool,
 	slice ...T,
 ) (T, int, bool) {
+	constrain.Needs()
+	constrain.Ensures(func(_ T, i int, _ bool) bool { return -1 <= i && i < len(slice) })
+	constrain.Func(find, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, x := range slice {
 		if find(x, i) {
 			return x, i, true
@@ -204,6 +299,12 @@ func SliceToMap[K comparable, V, T any](
 	f func(T) (K, V),
 	slice ...T,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for _, t := range slice {
 		k, v := f(t)
 		res[k] = v
@@ -216,6 +317,12 @@ func SliceToMapI[K comparable, V, T any](
 	f func(T, int) (K, V),
 	slice ...T,
 ) {
+	constrain.Needs()
+	constrain.Requires(func() bool { return res != nil })
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, t := range slice {
 		k, v := f(t, i)
 		res[k] = v
@@ -223,22 +330,44 @@ func SliceToMapI[K comparable, V, T any](
 }
 
 func Reverse[A any](xs []A) {
+	constrain.Needs()
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoAlloc()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for i, j := 0, len(xs)-1; i < j; i, j = i+1, j-1 {
 		xs[i], xs[j] = xs[j], xs[i]
 	}
 }
 
 func Subslice[T any](start, end int, slice ...T) []T {
-	if start >= end {
-		return nil
-	}
+	constrain.Needs()
+	constrain.Ensures(func(r []T) bool { return len(r) <= len(slice) })
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoAlloc()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
 
 	start = max(start, 0)
 	end = min(end, len(slice))
+	if start > end {
+		return nil
+	}
 	return slice[start:end]
 }
 
 func Fold[T, R any](op func(T, R) R, initial R, slice ...T) R {
+	constrain.Needs()
+	constrain.Func(op, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	res := initial
 	for _, elem := range slice {
 		res = op(elem, res)

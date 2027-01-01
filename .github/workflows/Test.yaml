@@ -9,12 +9,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Set up Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v6
         with:
           go-version-file: './go.mod'
 
@@ -22,3 +22,32 @@ jobs:
         run: |
           go test -v -cover ./... -coverprofile coverage.out -coverpkg ./...
           go tool cover -func coverage.out -o coverage.out
+
+  proof:
+    name: Proof
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Verify contracts
+        run: go vet -vettool="$(go tool -n proofvet)" ./...
+
+      - name: Report proof assumptions
+        run: go tool proofreport ./...
+
+      - name: Check generated contract tests
+        run: |
+          go tool proofgen ./...
+          if [ -n "$(git status --porcelain --untracked-files=all -- '*.go')" ]; then
+            git status --short --untracked-files=all -- '*.go'
+            echo "Run go tool proofgen ./... and commit the generated changes."
+            exit 1
+          fi
+
+      - name: Test with runtime contract checks
+        run: go test -tags proofcheck ./...

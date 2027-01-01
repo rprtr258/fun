@@ -10,11 +10,20 @@ import (
 	"time"
 
 	"github.com/rprtr258/fun"
+
+	"miren.dev/proof/constrain"
 )
 
 type Decoder[T any] func(any, *T) error
 
 func Success[T any](x T) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(_ any, res *T) error {
 		*res = x
 		return nil
@@ -22,6 +31,13 @@ func Success[T any](x T) Decoder[T] {
 }
 
 func Null[T any](value T) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		if v != nil {
 			return fmt.Errorf("not null")
@@ -32,12 +48,29 @@ func Null[T any](value T) Decoder[T] {
 }
 
 func Fail[T any](msg string) Decoder[T] {
+	constrain.Needs()
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(any, *T) error {
 		return fmt.Errorf("%s", msg)
 	}
 }
 
 func Std[T any]() Decoder[T] {
+	constrain.Needs()
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoAlloc()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		b, err := json.Marshal(v)
 		if err != nil {
@@ -49,6 +82,10 @@ func Std[T any]() Decoder[T] {
 }
 
 func (decoder Decoder[T]) ParseBytes(b []byte) (T, error) {
+	constrain.Needs()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	var v any
 	if err := json.Unmarshal(b, &v); err != nil {
 		return *new(T), err
@@ -61,10 +98,18 @@ func (decoder Decoder[T]) ParseBytes(b []byte) (T, error) {
 }
 
 func (decoder Decoder[T]) ParseString(s string) (T, error) {
+	constrain.Needs()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return decoder.ParseBytes([]byte(s))
 }
 
 func primitiveDecoder[T any](v any, res *T) error {
+	constrain.Needs()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	x, ok := v.(T)
 	if !ok {
 		return fmt.Errorf("not a %T", x)
@@ -104,6 +149,13 @@ var (
 )
 
 func (decoder Decoder[T]) Nullable[OT fun.Option[T]]() Decoder[OT] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res_ *OT) error {
 		if v == nil {
 			return nil
@@ -121,6 +173,12 @@ func (decoder Decoder[T]) Nullable[OT fun.Option[T]]() Decoder[OT] {
 }
 
 func (decoder Decoder[T]) Dict[MT map[string]T]() Decoder[MT] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *MT) error {
 		vmap, ok := v.(map[string]any)
 		if !ok {
@@ -141,6 +199,13 @@ func (decoder Decoder[T]) Dict[MT map[string]T]() Decoder[MT] {
 }
 
 func (decoder Decoder[T]) List[TS []T]() Decoder[TS] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *TS) error {
 		switch v := v.(type) {
 		case nil: // parse null to nil slice
@@ -160,6 +225,13 @@ func (decoder Decoder[T]) List[TS []T]() Decoder[TS] {
 }
 
 func OneOf[T any](decoders ...Decoder[T]) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		errors := make([]error, len(decoders))
 		for i, decoder := range decoders {
@@ -176,6 +248,14 @@ func OneOf[T any](decoders ...Decoder[T]) Decoder[T] {
 }
 
 func (decoder Decoder[T]) AndThen[R any](f func(T) Decoder[R]) Decoder[R] {
+	constrain.Needs()
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *R) error {
 		var a T
 		if err := decoder(v, &a); err != nil {
@@ -187,6 +267,14 @@ func (decoder Decoder[T]) AndThen[R any](f func(T) Decoder[R]) Decoder[R] {
 
 // Decode a Required field.
 func (decoder Decoder[T]) Field(name string) Decoder[T] {
+	constrain.Needs()
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		vm, ok := v.(map[string]any)
 		if !ok {
@@ -205,6 +293,13 @@ func (decoder Decoder[T]) Field(name string) Decoder[T] {
 }
 
 func (decoder Decoder[T]) At(names []string) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	res := decoder
 	for _, name := range slices.Backward(names) {
 		res = res.Field(name)
@@ -213,6 +308,14 @@ func (decoder Decoder[T]) At(names []string) Decoder[T] {
 }
 
 func (decoder Decoder[T]) Index(i int) Decoder[T] {
+	constrain.Needs()
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		vl, ok := v.([]any)
 		if !ok {
@@ -228,6 +331,13 @@ func (decoder Decoder[T]) Index(i int) Decoder[T] {
 }
 
 func (decoder Decoder[T]) Optional(name string, fallback T) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		x, ok := v.(map[string]any)
 		if !ok {
@@ -247,6 +357,13 @@ func (decoder Decoder[T]) Optional(name string, fallback T) Decoder[T] {
 }
 
 func (decoder Decoder[T]) Option[OT fun.Option[T]](name string) Decoder[OT] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res_ *OT) error {
 		x, ok := v.(map[string]any)
 		if !ok {
@@ -268,6 +385,13 @@ func (decoder Decoder[T]) Option[OT fun.Option[T]](name string) Decoder[OT] {
 }
 
 func (decoder Decoder[T]) Validate(check func(T) error) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		if err := decoder(v, res); err != nil {
 			return err

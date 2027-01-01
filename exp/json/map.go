@@ -1,6 +1,15 @@
 package json
 
+import "miren.dev/proof/constrain"
+
 func (decoder Decoder[T]) Map[R any](f func(T) R) Decoder[R] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *R) error {
 		var dest0 T
 		if err := decoder(v, &dest0); err != nil {
@@ -17,6 +26,13 @@ func Map2[T0, T1, T any](
 	d0 Decoder[T0],
 	d1 Decoder[T1],
 ) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		var dest0 T0
 		if err := d0(v, &dest0); err != nil {
@@ -39,6 +55,13 @@ func Map3[T0, T1, T2, T any](
 	d1 Decoder[T1],
 	d2 Decoder[T2],
 ) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		var dest0 T0
 		if err := d0(v, &dest0); err != nil {
@@ -65,6 +88,13 @@ func Map4[T0, T1, T2, T3, T any](
 	d2 Decoder[T2],
 	d3 Decoder[T3],
 ) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		var dest0 T0
 		if err := d0(v, &dest0); err != nil {
@@ -96,6 +126,13 @@ func Map5[T0, T1, T2, T3, T4, T any](
 	d3 Decoder[T3],
 	d4 Decoder[T4],
 ) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		var dest0 T0
 		if err := d0(v, &dest0); err != nil {
@@ -134,6 +171,13 @@ func Map8[T0, T1, T2, T3, T4, T5, T6, T7, T any](
 	d6 Decoder[T6],
 	d7 Decoder[T7],
 ) Decoder[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return func(v any, res *T) error {
 		var dest0 T0
 		if err := d0(v, &dest0); err != nil {

@@ -36,3 +36,5 @@ gotest.tools/gotestsum v1.13.0 h1:+Lh454O9mu9AMG1APV4o0y7oDYKyik/3kBOiCqiEpRo=
 gotest.tools/gotestsum v1.13.0/go.mod h1:7f0NS5hFb0dWr4NtcsAsF0y1kzjEFfAil0HiBQJE03Q=
 gotest.tools/v3 v3.5.2 h1:7koQfIKdy+I8UTetycgUqXWSDwpgv193Ka+qRsmBY8Q=
 gotest.tools/v3 v3.5.2/go.mod h1:LtdLGcnqToBH83WByAAi/wiwSFCArdFIUV/xxN4pcjA=
+miren.dev/proof v1.2.0 h1:k2TMRlVWmVIv1pHN+MxntrTcj5AD61C0yRcj60FBxfE=
+miren.dev/proof v1.2.0/go.mod h1:0BBYOTHuyh4tfYNChGJ4t4kB/oaD/SLNaCqDZrvrg18=
