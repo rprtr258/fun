@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 
+	"miren.dev/proof/constrain"
+
 	"github.com/rprtr258/fun/exp/zun"
 )
 
@@ -14,6 +16,9 @@ type Slice[T any] []T
 func (slice Slice[T]) Map[R any, F interface {
 	func(T) R | func(T, int) R
 }](f F) []R {
+	constrain.NoOverflow()
+	constrain.Needs()
+
 	if slice == nil {
 		return nil
 	}
@@ -34,6 +39,9 @@ func (slice Slice[T]) Map[R any, F interface {
 func (slice Slice[T]) Filter[F interface {
 	func(T) bool | func(T, int) bool
 }](f F) []T {
+	constrain.NoOverflow()
+	constrain.Needs()
+
 	res := make([]T, 0, len(slice))
 	switch f := any(f).(type) {
 	case func(T) bool:
@@ -51,6 +59,9 @@ func (slice Slice[T]) FilterMap[R any, F interface {
 	func(T) (R, bool) | func(T, int) (R, bool) |
 		func(T) Option[R] | func(T, int) Option[R]
 }](f F) []R {
+	constrain.NoOverflow()
+	constrain.Needs()
+
 	res := make([]R, 0, len(slice))
 	switch f := any(f).(type) {
 	case func(T) (R, bool):
@@ -73,6 +84,13 @@ func (slice Slice[T]) FilterMap[R any, F interface {
 
 // MapDict like `Map` but uses dictionary instead of transform function.
 func (collection Slice[T]) MapDict[C comparable, _ isComparable[T, C], R any](dict map[C]R) []R {
+	constrain.Needs()
+	constrain.Ensures(func(r []R) bool { return len(r) == len(collection) })
+	constrain.NoBlock()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	result := make([]R, len(collection))
 	for i, item := range collection {
 		result[i] = dict[any(item).(C)]
@@ -84,6 +102,9 @@ func (collection Slice[T]) MapDict[C comparable, _ isComparable[T, C], R any](di
 func (slice Slice[T]) MapErr[R any, F interface {
 	func(T) (R, error) | func(T, int) (R, error)
 }](f F) ([]R, error) {
+	constrain.Needs()
+	constrain.NoOverflow()
+
 	res := make([]R, len(slice))
 	switch f := any(f).(type) {
 	case func(T) (R, error):
@@ -102,6 +123,12 @@ func (slice Slice[T]) MapErr[R any, F interface {
 
 // Uniq returns unique values of slice.
 func (slice Slice[T]) Uniq[C comparable, _ isComparable[T, C]]() Slice[C] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	res := make([]C, 0, len(slice))
 	seen := make(map[C]struct{}, len(slice))
 	for _, xx := range slice {
@@ -118,6 +145,10 @@ func (slice Slice[T]) Uniq[C comparable, _ isComparable[T, C]]() Slice[C] {
 func (slice Slice[T]) Index[F interface {
 	func(T) bool | func(T, int) bool
 }](find F) (T, int, bool) {
+	constrain.Needs()
+	constrain.Ensures(func(_ T, i int, _ bool) bool { return -1 <= i && i < len(slice) })
+	constrain.NoOverflow()
+
 	switch f := any(find).(type) {
 	case func(T) bool:
 		return zun.Index(f, slice...)
@@ -134,6 +165,9 @@ func (slice Slice[T]) Index[F interface {
 func (slice Slice[T]) ToMap[K comparable, V any, F interface {
 	func(T) (K, V) | func(T, int) (K, V)
 }](f F) map[K]V {
+	constrain.Needs()
+	constrain.NoOverflow()
+
 	res := make(map[K]V, len(slice))
 	switch f := any(f).(type) {
 	case func(T) (K, V):
@@ -148,16 +182,37 @@ func (slice Slice[T]) ToMap[K comparable, V any, F interface {
 
 // Reverse reverses slice in place.
 func (slice Slice[T]) Reverse() {
+	constrain.Needs()
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoAlloc()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	zun.Reverse(slice)
 }
 
 // Subslice returns slice from start to end without panicking on out of bounds
 func (slice Slice[T]) Subslice(start, end int) Slice[T] {
+	constrain.Needs()
+	constrain.Ensures(func(r Slice[T]) bool { return len(r) <= len(slice) })
+	constrain.NoPanic()
+	constrain.NoBlock()
+	constrain.NoAlloc()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	return zun.Subslice(start, end, slice...)
 }
 
 // Chunk divides slice into chunks of size chunkSize
 func (slice Slice[T]) Chunk(chunkSize int) [][]T {
+	constrain.Needs()
+	constrain.NoLock()
+
 	if chunkSize <= 0 {
 		panic(fmt.Errorf("invalid chunkSize: %d", chunkSize))
 	}
@@ -171,6 +226,11 @@ func (slice Slice[T]) Chunk(chunkSize int) [][]T {
 
 // ConcatMap is like Map but concatenates results
 func (slice Slice[T]) ConcatMap[R any](f func(T) []R) Slice[R] {
+	constrain.Needs()
+	constrain.Func(f, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	res := []R{}
 	for _, elem := range slice {
 		res = append(res, f(elem)...)
@@ -180,6 +240,12 @@ func (slice Slice[T]) ConcatMap[R any](f func(T) []R) Slice[R] {
 
 // Flatten flattens lists into single list
 func (slice Slice[TS]) Flatten[T any, _ isSlice[TS, T]]() Slice[T] {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	res := make(Slice[T], 0, len(slice))
 	switch any(*new(TS)).(type) {
 	case []T:
@@ -198,6 +264,9 @@ func (slice Slice[TS]) Flatten[T any, _ isSlice[TS, T]]() Slice[T] {
 
 // All returns true if all elements satisfy the condition
 func (slice Slice[T]) All(condition func(T) bool) bool {
+	constrain.Needs()
+	constrain.NoOverflow()
+
 	_, _, ok := zun.Index(func(elem T) bool {
 		return !condition(elem)
 	}, slice...)
@@ -206,6 +275,9 @@ func (slice Slice[T]) All(condition func(T) bool) bool {
 
 // Any returns true if any element satisfies the condition
 func (slice Slice[T]) Any(condition func(T) bool) bool {
+	constrain.Needs()
+	constrain.NoOverflow()
+
 	_, _, ok := zun.Index(func(elem T) bool {
 		return condition(elem)
 	}, slice...)
@@ -214,6 +286,9 @@ func (slice Slice[T]) Any(condition func(T) bool) bool {
 
 // SortBy sorts slice in place by given function
 func (slice Slice[T]) SortBy[R cmp.Ordered](by func(T) R) {
+	constrain.Needs()
+	constrain.NoOverflow()
+
 	slices.SortFunc(slice, func(i, j T) int {
 		return cmp.Compare(by(i), by(j))
 	})
@@ -221,6 +296,11 @@ func (slice Slice[T]) SortBy[R cmp.Ordered](by func(T) R) {
 
 // GroupBy groups elements by key
 func (slice Slice[T]) GroupBy[K comparable](by func(T) K) map[K][]T {
+	constrain.Needs()
+	constrain.Func(by, constrain.Scoped)
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	res := map[K][]T{}
 	for _, elem := range slice {
 		k := by(elem)
@@ -231,6 +311,14 @@ func (slice Slice[T]) GroupBy[K comparable](by func(T) K) map[K][]T {
 
 // Contains returns true if an element is present in a collection.
 func (slice Slice[T]) Contains[C comparable, _ isComparable[T, C]](needle C) bool {
+	constrain.Needs()
+	constrain.NoBlock()
+	constrain.NoAlloc()
+	constrain.NoWrite()
+	constrain.Terminates()
+	constrain.NoOverflow()
+	constrain.NoLock()
+
 	for _, x := range slice {
 		if c, ok := any(x).(C); ok && c == needle {
 			return true
